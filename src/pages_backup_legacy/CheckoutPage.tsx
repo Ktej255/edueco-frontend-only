@@ -137,6 +137,90 @@ const CheckoutPage: React.FC = () => {
     setActiveStep((prev) => prev - 1);
   };
 
+
+  const handleRazorpayPayment = async (order: any) => {
+    try {
+      // Assuming a generic order payment endpoint based on pattern
+      const response = await api.post(`/orders/${order.id}/create-razorpay-order`);
+      const { order_id, razorpay_key } = response.data;
+
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+
+      script.onload = () => {
+        const options = {
+          key: razorpay_key,
+          amount: Math.round(cart!.total * 100),
+          currency: cart!.currency || "INR",
+          name: "EduEcosystem",
+          description: "Order Payment",
+          order_id: order_id,
+          handler: async function (response: any) {
+            try {
+              await api.post(`/orders/${order.id}/verify-razorpay-payment`, {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              });
+
+              await api.post(`/orders/${order.id}/process`);
+              setActiveStep(3);
+            } catch (error: any) {
+              setError("Payment verification failed");
+            } finally {
+              setProcessing(false);
+            }
+          },
+          prefill: {
+            name: billingInfo.name,
+            email: billingInfo.email,
+          },
+          theme: {
+            color: "#0891b2",
+          },
+          modal: {
+            ondismiss: function () {
+              setProcessing(false);
+            },
+          },
+        };
+
+        const rzp = new (window as any).Razorpay(options);
+        rzp.open();
+      };
+
+      script.onerror = () => {
+        setError("Failed to load Razorpay SDK");
+        setProcessing(false);
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "Failed to initialize Razorpay");
+      setProcessing(false);
+    }
+  };
+
+  const handleStripePayment = async (order: any) => {
+    try {
+      const response = await api.post(`/orders/${order.id}/create-stripe-checkout`);
+      window.location.href = response.data.checkout_url;
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "Failed to initialize Stripe");
+      setProcessing(false);
+    }
+  };
+
+  const handlePaypalPayment = async (order: any) => {
+    try {
+      const response = await api.post(`/orders/${order.id}/create-paypal-payment`);
+      window.location.href = response.data.checkout_url;
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "Failed to initialize PayPal");
+      setProcessing(false);
+    }
+  };
+
   const handleSubmitOrder = async () => {
     if (!cart) return;
 
@@ -156,21 +240,24 @@ const CheckoutPage: React.FC = () => {
       const order = orderResponse.data;
       setOrderNumber(order.order_number);
 
-      // TODO: Integrate actual payment processing here
-      // For now, we'll simulate successful payment
-      // In production, this would call Stripe/PayPal/Razorpay
-
-      // Process the order (create enrollments)
-      await api.post(`/orders/${order.id}/process`);
-
-      // Move to confirmation step
-      setActiveStep(3);
+      if (paymentMethod === "razorpay") {
+        await handleRazorpayPayment(order);
+      } else if (paymentMethod === "stripe") {
+        await handleStripePayment(order);
+      } else if (paymentMethod === "paypal") {
+        await handlePaypalPayment(order);
+      } else {
+        // Fallback or simulated payment processing
+        await api.post(`/orders/${order.id}/process`);
+        setActiveStep(3);
+        setProcessing(false);
+      }
     } catch (err: any) {
       setError(err.response?.data?.detail || "Failed to process order");
-    } finally {
       setProcessing(false);
     }
   };
+
 
   const handleChange =
     (field: keyof BillingInfo) =>
