@@ -21,7 +21,6 @@ import {
     DialogTrigger,
     DialogFooter,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
@@ -33,7 +32,6 @@ import {
     Search,
     Filter,
     UserPlus,
-    RefreshCcw,
     MoreHorizontal,
     CheckCircle2,
     Users,
@@ -41,7 +39,7 @@ import {
     Download
 } from "lucide-react";
 import { leadsApi } from "@/services/leads-api";
-import { Lead } from "@/types/lead";
+import { Lead, LeadFilter } from "@/types/lead";
 import api from "@/lib/api";
 
 export default function LeadsPage() {
@@ -55,18 +53,19 @@ export default function LeadsPage() {
 
     // Bulk Reassign State
     const [isReassignOpen, setIsReassignOpen] = useState(false);
-    const [assignees, setAssignees] = useState<any[]>([]);
+    const [assignees, setAssignees] = useState<{ id: number; full_name: string | null; email: string }[]>([]);
     const [selectedAssignee, setSelectedAssignee] = useState<string>("");
 
     useEffect(() => {
         fetchLeads();
         fetchAssignees();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filters]);
 
     const fetchLeads = async () => {
         setLoading(true);
         try {
-            const apiFilters: any = {};
+            const apiFilters: LeadFilter = {};
             if (filters.status !== "ALL") apiFilters.status = filters.status;
             if (filters.search) apiFilters.search = filters.search;
 
