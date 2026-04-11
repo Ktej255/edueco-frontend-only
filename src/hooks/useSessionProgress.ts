@@ -164,11 +164,17 @@ export function useSessionProgress({
         return () => {
             window.removeEventListener('beforeunload', handleBeforeUnload);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [state, saveProgress]);
+
+    // Clear timeout on unmount only
+    useEffect(() => {
+        return () => {
             if (saveTimeoutRef.current) {
                 clearTimeout(saveTimeoutRef.current);
             }
         };
-    }, [state, saveProgress]);
+    }, []);
 
     return {
         // Current state
