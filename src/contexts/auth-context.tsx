@@ -40,6 +40,7 @@ interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   token: string | null;
+  isPremium: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -47,6 +48,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -64,12 +66,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchCurrentUser = async () => {
     try {
-      const response = await api.get("/users/me");
-      setUser(response.data);
+      const [userRes, subRes] = await Promise.allSettled([
+        api.get("/users/me"),
+        api.get("/subscriptions/me"),
+      ]);
+
+      if (userRes.status === "fulfilled") {
+        setUser(userRes.value.data);
+      } else {
+        throw userRes.reason;
+      }
+
+      if (subRes.status === "fulfilled") {
+        setIsPremium(subRes.value.data.status === "active");
+      } else {
+        setIsPremium(false);
+      }
     } catch (error) {
       console.error("Failed to fetch user:", error);
       localStorage.removeItem("token");
       setToken(null);
+      setUser(null);
+      setIsPremium(false);
     } finally {
       setLoading(false);
     }
@@ -133,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("token");
     setToken(null);
     setUser(null);
+    setIsPremium(false);
     router.push("/login");
   };
 
@@ -146,6 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         isAuthenticated: !!user,
         token,
+        isPremium,
       }}
     >
       {children}
