@@ -12,6 +12,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import api from "@/lib/api";
+import { safeRedirect } from "@/lib/utils";
 
 interface PaymentGatewayDialogProps {
   open: boolean;
@@ -187,7 +188,7 @@ export function PaymentGatewayDialog({
     );
 
     // Redirect to Instamojo
-    window.location.href = response.data.checkout_url;
+    safeRedirect(response.data.checkout_url);
   };
 
   const handleStripePayment = async () => {
@@ -196,7 +197,7 @@ export function PaymentGatewayDialog({
     });
 
     // Redirect to Stripe
-    window.location.href = response.data.checkout_url;
+    safeRedirect(response.data.checkout_url);
   };
 
   return (

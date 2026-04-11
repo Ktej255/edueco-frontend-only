@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import api from "@/lib/api";
+import { safeRedirect } from "@/lib/utils";
 
 export default function SSOLogin() {
     const router = useRouter();
@@ -47,7 +48,7 @@ export default function SSOLogin() {
             const response = await api.get(`/sso/login/${orgSlug}`);
 
             if (response.data.redirect_url) {
-                window.location.href = response.data.redirect_url;
+                safeRedirect(response.data.redirect_url);
             } else {
                 setError('Failed to get SSO URL');
             }

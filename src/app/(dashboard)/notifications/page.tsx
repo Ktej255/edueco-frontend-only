@@ -17,6 +17,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { safeRedirect } from "@/lib/utils";
 
 export default function NotificationsPage() {
   const { notifications, setNotifications, setUnreadCount, markAllAsRead } =
@@ -194,7 +195,7 @@ export default function NotificationsPage() {
                   notification={notification}
                   onClick={() => {
                     if (notification.action_url) {
-                      window.location.href = notification.action_url;
+                    safeRedirect(notification.action_url);
                     }
                   }}
                 />
