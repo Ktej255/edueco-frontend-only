@@ -79,8 +79,18 @@ interface ComparisonData {
   };
 }
 
+interface RadarDataPoint {
+  metric: string;
+  [key: string]: string | number;
+}
+
+interface AvailableCourse {
+  id: number;
+  title: string;
+}
+
 export default function ComparisonAnalytics() {
-  const [availableCourses, setAvailableCourses] = useState<any[]>([]);
+  const [availableCourses, setAvailableCourses] = useState<AvailableCourse[]>([]);
   const [selectedCourseIds, setSelectedCourseIds] = useState<number[]>([]);
   const [comparisonData, setComparisonData] = useState<ComparisonData | null>(
     null,
@@ -122,8 +132,13 @@ export default function ComparisonAnalytics() {
         },
       });
       setComparisonData(response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || "Failed to compare courses");
+    } catch (err: unknown) {
+      if (err instanceof Error && 'response' in err) {
+        const axiosError = err as { response?: { data?: { detail?: string } } };
+        setError(axiosError.response?.data?.detail || "Failed to compare courses");
+      } else {
+        setError("Failed to compare courses");
+      }
     } finally {
       setLoading(false);
     }
@@ -160,7 +175,7 @@ export default function ComparisonAnalytics() {
     const metrics = ["Completion Rate", "Rating", "Engagement", "Revenue"];
 
     return metrics.map((metric) => {
-      const dataPoint: any = { metric };
+      const dataPoint: RadarDataPoint = { metric };
 
       comparisonData.courses.forEach((course) => {
         const value =
