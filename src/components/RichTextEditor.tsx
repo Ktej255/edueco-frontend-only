@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -64,57 +65,10 @@ export function RichTextEditor({
     }, 0);
   };
 
-  const formatters = [
-    {
-      icon: <Bold className="w-4 h-4" />,
-      action: () => insertMarkdown("**", "**"),
-      label: "Bold",
-    },
-    {
-      icon: <Italic className="w-4 h-4" />,
-      action: () => insertMarkdown("*", "*"),
-      label: "Italic",
-    },
-    {
-      icon: <Heading1 className="w-4 h-4" />,
-      action: () => insertMarkdown("# "),
-      label: "Heading 1",
-    },
-    {
-      icon: <Heading2 className="w-4 h-4" />,
-      action: () => insertMarkdown("## "),
-      label: "Heading 2",
-    },
-    {
-      icon: <List className="w-4 h-4" />,
-      action: () => insertMarkdown("- "),
-      label: "Bullet List",
-    },
-    {
-      icon: <ListOrdered className="w-4 h-4" />,
-      action: () => insertMarkdown("1. "),
-      label: "Numbered List",
-    },
-    {
-      icon: <Code className="w-4 h-4" />,
-      action: () => insertMarkdown("`", "`"),
-      label: "Inline Code",
-    },
-    {
-      icon: <Quote className="w-4 h-4" />,
-      action: () => insertMarkdown("> "),
-      label: "Quote",
-    },
-    {
-      icon: <LinkIcon className="w-4 h-4" />,
-      action: () => insertMarkdown("[", "](url)"),
-      label: "Link",
-    },
-  ];
 
   const renderMarkdown = (text: string) => {
     // Simple markdown rendering (you can replace with react-markdown for production)
-    let html = text
+    const html = text
       // Headers
       .replace(
         /^### (.*$)/gim,
@@ -160,18 +114,87 @@ export function RichTextEditor({
     <Card className="bg-gray-900 border-gray-800 overflow-hidden">
       {/* Toolbar */}
       <div className="border-b border-gray-800 p-2 flex items-center gap-1 bg-gray-850">
-        {formatters.map((formatter, index) => (
-          <Button
-            key={index}
-            variant="ghost"
-            size="sm"
-            onClick={formatter.action}
-            className="h-8 w-8 p-0 hover:bg-gray-800"
-            title={formatter.label}
-          >
-            {formatter.icon}
-          </Button>
-        ))}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("**", "**")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Bold"
+        >
+          <Bold className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("*", "*")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Italic"
+        >
+          <Italic className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("# ")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Heading 1"
+        >
+          <Heading1 className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("## ")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Heading 2"
+        >
+          <Heading2 className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("- ")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Bullet List"
+        >
+          <List className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("1. ")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Numbered List"
+        >
+          <ListOrdered className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("`", "`")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Inline Code"
+        >
+          <Code className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("> ")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Quote"
+        >
+          <Quote className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => insertMarkdown("[", "](url)")}
+          className="h-8 w-8 p-0 hover:bg-gray-800"
+          title="Link"
+        >
+          <LinkIcon className="w-4 h-4" />
+        </Button>
         <div className="ml-auto flex gap-2">
           <Button
             variant={showPreview ? "default" : "ghost"}
@@ -190,7 +213,7 @@ export function RichTextEditor({
         {showPreview ? (
           <div
             className="p-4 overflow-y-auto h-full prose prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(value) }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMarkdown(value)) }}
           />
         ) : (
           <textarea
