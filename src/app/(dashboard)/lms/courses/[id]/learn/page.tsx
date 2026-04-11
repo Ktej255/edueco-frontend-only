@@ -21,6 +21,7 @@ import { LockedLesson } from "@/components/features/lms/LockedLesson";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CourseReviewsSection from "@/components/CourseReviews";
 import { MessageSquare, FileText, Star, Download } from "lucide-react";
+import DOMPurify from "isomorphic-dompurify";
 
 interface Lesson {
   id: number;
@@ -181,7 +182,7 @@ export default function CourseLearningPage() {
             <div
               className="prose prose-invert max-w-none"
               dangerouslySetInnerHTML={{
-                __html:
+                __html: DOMPurify.sanitize(
                   currentLesson.content?.markdown
                     ?.replace(/\n/g, "<br/>")
                     ?.replace(
@@ -191,7 +192,8 @@ export default function CourseLearningPage() {
                     ?.replace(
                       /## (.*)/g,
                       '<h2 class="text-2xl font-bold text-white mb-3">$1</h2>',
-                    ) || "Content not available",
+                    ) || "Content not available"
+                ),
               }}
             />
           </div>

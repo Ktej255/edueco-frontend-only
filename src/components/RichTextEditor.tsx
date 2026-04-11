@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import DOMPurify from "isomorphic-dompurify";
 import {
   Bold,
   Italic,
@@ -153,7 +154,7 @@ export function RichTextEditor({
       // Line breaks
       .replace(/\n/gim, "<br/>");
 
-    return html;
+    return DOMPurify.sanitize(html);
   };
 
   return (
