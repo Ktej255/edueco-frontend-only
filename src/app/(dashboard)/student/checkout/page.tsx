@@ -36,7 +36,7 @@ interface CartSummary {
   currency: string;
 }
 
-interface BillingInfo {
+export interface BillingInfo {
   name: string;
   email: string;
   address: string;
@@ -45,6 +45,21 @@ interface BillingInfo {
   zipCode: string;
   country: string;
 }
+
+export const validateBillingInfoData = (billingInfo: BillingInfo): Partial<BillingInfo> => {
+  const errors: Partial<BillingInfo> = {};
+
+  if (!billingInfo.name.trim()) errors.name = "Name is required";
+  if (!billingInfo.email.trim()) errors.email = "Email is required";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingInfo.email)) {
+    errors.email = "Invalid email format";
+  }
+  if (!billingInfo.address.trim()) errors.address = "Address is required";
+  if (!billingInfo.city.trim()) errors.city = "City is required";
+  if (!billingInfo.zipCode.trim()) errors.zipCode = "ZIP code is required";
+
+  return errors;
+};
 
 const steps = ["Review Cart", "Billing Information", "Payment", "Confirmation"];
 
@@ -91,17 +106,7 @@ export default function CheckoutPage() {
   };
 
   const validateBillingInfo = (): boolean => {
-    const errors: Partial<BillingInfo> = {};
-
-    if (!billingInfo.name.trim()) errors.name = "Name is required";
-    if (!billingInfo.email.trim()) errors.email = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingInfo.email)) {
-      errors.email = "Invalid email format";
-    }
-    if (!billingInfo.address.trim()) errors.address = "Address is required";
-    if (!billingInfo.city.trim()) errors.city = "City is required";
-    if (!billingInfo.zipCode.trim()) errors.zipCode = "ZIP code is required";
-
+    const errors = validateBillingInfoData(billingInfo);
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
