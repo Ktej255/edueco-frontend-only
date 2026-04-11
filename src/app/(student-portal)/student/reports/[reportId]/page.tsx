@@ -41,8 +41,15 @@ export default function ReportPage() {
                 });
                 setIsLoading(false);
             } else {
-                // TODO: Implement getReportById in upscService and use it
-                setIsLoading(false);
+                try {
+                    const fetchedReport = await upscService.getReportById(params.reportId as string);
+                    setReport(fetchedReport);
+                } catch (error) {
+                    console.error("Failed to fetch report:", error);
+                    setReport(null);
+                } finally {
+                    setIsLoading(false);
+                }
             }
         };
         fetchReport();
