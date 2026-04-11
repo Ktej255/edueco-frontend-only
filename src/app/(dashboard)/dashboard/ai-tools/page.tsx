@@ -5,6 +5,8 @@ import {
   aiToolsService,
   QuizGenerationRequest,
   QuizGenerationResponse,
+  EssayGradeResponse,
+  DifficultyAnalysisResponse,
 } from "@/services/aiToolsService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Loader2, Sparkles, Download, Copy } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMyCourses } from "@/hooks/use-api";
 
 export default function AIToolsPage() {
   const [activeTab, setActiveTab] = useState("quiz-generator");
@@ -61,6 +64,8 @@ export default function AIToolsPage() {
 
 // Quiz Generator Component
 function QuizGeneratorTab() {
+  const { courses, loading: coursesLoading } = useMyCourses();
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const [content, setContent] = useState("");
   const [numQuestions, setNumQuestions] = useState(10);
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">(
@@ -71,6 +76,11 @@ function QuizGeneratorTab() {
     useState<QuizGenerationResponse | null>(null);
 
   const handleGenerate = async () => {
+    if (!selectedCourseId) {
+      alert("Please select a course");
+      return;
+    }
+
     if (!content.trim()) {
       alert("Please enter some content to generate a quiz from");
       return;
@@ -79,7 +89,7 @@ function QuizGeneratorTab() {
     setGenerating(true);
     try {
       const request: QuizGenerationRequest = {
-        course_id: 1, // TODO: Get from context
+        course_id: parseInt(selectedCourseId),
         content: content,
         num_questions: numQuestions,
         difficulty: difficulty,
@@ -123,6 +133,26 @@ function QuizGeneratorTab() {
             />
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="course">Course</Label>
+            <Select
+              value={selectedCourseId}
+              onValueChange={setSelectedCourseId}
+              disabled={coursesLoading}
+            >
+              <SelectTrigger id="course">
+                <SelectValue placeholder={coursesLoading ? "Loading courses..." : "Select a course"} />
+              </SelectTrigger>
+              <SelectContent>
+                {courses?.map((enrollment: { course_id: number; course?: { title: string } }) => (
+                  <SelectItem key={enrollment.course_id} value={enrollment.course_id.toString()}>
+                    {enrollment.course?.title || `Course ${enrollment.course_id}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="num-questions">Number of Questions</Label>
@@ -142,7 +172,7 @@ function QuizGeneratorTab() {
               <Label htmlFor="difficulty">Difficulty</Label>
               <Select
                 value={difficulty}
-                onValueChange={(value: any) => setDifficulty(value)}
+                onValueChange={(value: "easy" | "medium" | "hard") => setDifficulty(value)}
               >
                 <SelectTrigger id="difficulty">
                   <SelectValue />
@@ -275,7 +305,7 @@ function EssayGraderTab() {
   });
   const [maxScore, setMaxScore] = useState(100);
   const [grading, setGrading] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<EssayGradeResponse | null>(null);
 
   const handleGrade = async () => {
     if (!essayText.trim()) {
@@ -470,7 +500,7 @@ function ContentAnalyzerTab() {
   const [content, setContent] = useState("");
   const [targetLevel, setTargetLevel] = useState("undergraduate");
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysis, setAnalysis] = useState<any>(null);
+  const [analysis, setAnalysis] = useState<DifficultyAnalysisResponse | null>(null);
 
   const handleAnalyze = async () => {
     if (!content.trim()) {
