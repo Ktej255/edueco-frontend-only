@@ -19,6 +19,27 @@ interface DripSettingsProps {
   onSave?: () => void;
 }
 
+interface DripPayload {
+  unlock_type: "none" | "date" | "after_days" | "sequence";
+  is_active: boolean;
+  unlock_date?: string;
+  unlock_after_days?: number;
+  prerequisite_lesson_id?: number | null;
+}
+
+interface DripSettingsState {
+  unlock_type: "none" | "date" | "after_days" | "sequence";
+  unlock_date: string;
+  unlock_after_days: number | string;
+  prerequisite_lesson_id: number | string | null;
+}
+
+interface Lesson {
+  id: number;
+  title: string;
+  [key: string]: any;
+}
+
 export function DripSettings({
   lessonId,
   courseId,
@@ -26,13 +47,13 @@ export function DripSettings({
 }: DripSettingsProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [settings, setSettings] = useState<any>({
+  const [settings, setSettings] = useState<DripSettingsState>({
     unlock_type: "none",
     unlock_date: "",
     unlock_after_days: 0,
     prerequisite_lesson_id: null,
   });
-  const [lessons, setLessons] = useState<any[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
 
   useEffect(() => {
     fetchData();
@@ -46,6 +67,7 @@ export function DripSettings({
         const response = await api.get(`/lessons/${lessonId}/drip`);
         if (response.data) {
           setSettings({
+            ...settings,
             ...response.data,
             unlock_type: response.data.unlock_type || "none",
             unlock_date: response.data.unlock_date
@@ -60,7 +82,7 @@ export function DripSettings({
       // Fetch course lessons for prerequisite selection
       const courseRes = await api.get(`/courses/${courseId}`);
       const allLessons = courseRes.data.modules.flatMap((m: any) => m.lessons);
-      setLessons(allLessons.filter((l: any) => l.id !== lessonId)); // Exclude current lesson
+      setLessons(allLessons.filter((l: Lesson) => l.id !== lessonId)); // Exclude current lesson
     } catch (error) {
       console.error("Failed to fetch drip data:", error);
     } finally {
@@ -73,7 +95,7 @@ export function DripSettings({
       setSaving(true);
 
       // Prepare payload
-      const payload: any = {
+      const payload: DripPayload = {
         unlock_type: settings.unlock_type,
         is_active: true,
       };
@@ -81,11 +103,13 @@ export function DripSettings({
       if (settings.unlock_type === "date") {
         payload.unlock_date = new Date(settings.unlock_date).toISOString();
       } else if (settings.unlock_type === "after_days") {
-        payload.unlock_after_days = parseInt(settings.unlock_after_days);
+        payload.unlock_after_days = typeof settings.unlock_after_days === "string"
+          ? parseInt(settings.unlock_after_days)
+          : settings.unlock_after_days;
       } else if (settings.unlock_type === "sequence") {
-        payload.prerequisite_lesson_id = parseInt(
-          settings.prerequisite_lesson_id,
-        );
+        payload.prerequisite_lesson_id = typeof settings.prerequisite_lesson_id === "string"
+          ? parseInt(settings.prerequisite_lesson_id)
+          : settings.prerequisite_lesson_id;
       }
 
       await api.post(`/lessons/${lessonId}/drip`, payload);
@@ -119,7 +143,7 @@ export function DripSettings({
           <Select
             value={settings.unlock_type}
             onValueChange={(val) =>
-              setSettings({ ...settings, unlock_type: val })
+              setSettings({ ...settings, unlock_type: val as DripSettingsState["unlock_type"] })
             }
           >
             <SelectTrigger className="bg-gray-800 border-gray-700 text-white">
