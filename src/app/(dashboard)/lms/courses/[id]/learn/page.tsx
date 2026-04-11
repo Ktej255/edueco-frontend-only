@@ -73,30 +73,19 @@ export default function CourseLearningPage() {
 
   const fetchCourseData = async () => {
     try {
-      const [courseRes, progressRes] = await Promise.all([
+      const [courseRes, progressRes, progressDetailsRes] = await Promise.all([
         api.get(`/courses/${courseId}`),
         api.get(`/courses/${courseId}/progress`),
+        api
+          .get(`/courses/${courseId}/my-progress-details`)
+          .catch(() => ({ data: [] })),
       ]);
 
       setCourse(courseRes.data);
       setProgress(progressRes.data.progress_percentage || 0);
-
-      // Fetch completed lessons IDs (assuming the API returns them or we fetch them separately)
-      // For now, we'll assume the progress endpoint returns a list of completed lesson IDs
-      // If not, we might need another endpoint or update the progress endpoint
-      // Let's mock it for now or update the API to return it
-      // Ideally: setCompletedLessons(progressRes.data.completed_lesson_ids)
-
-      // Since we didn't add completed_lesson_ids to the schema yet, let's fetch it via a new call or update the schema
-      // For this iteration, I'll assume we can get it.
-      // Actually, let's just use the count for now or fetch individual status if needed.
-      // But to show checkmarks, we need IDs.
-      // Let's add a quick fetch for lesson statuses if possible, or just rely on local state for the session.
-      // Better: Update the fetch to get detailed progress.
-
-      // Temporary: Fetch all lesson progresses
-      // const progressDetails = await api.get(`/courses/${courseId}/my-progress-details`)
-      // setCompletedLessons(progressDetails.data.map(p => p.lesson_id))
+      setCompletedLessons(
+        progressDetailsRes.data.map((p: any) => p.lesson_id),
+      );
     } catch (error) {
       console.error("Failed to fetch course data:", error);
     } finally {
