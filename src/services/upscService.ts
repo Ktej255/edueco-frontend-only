@@ -54,6 +54,11 @@ export const upscService = {
         return response.data;
     },
 
+    getReportById: async (reportId: string): Promise<UPSCReport> => {
+        const response = await api.get(`/upsc/reports/${reportId}`);
+        return response.data;
+    },
+
     getStudentPlans: async (): Promise<UPSCPlan[]> => {
         const response = await api.get("/upsc/student/plans");
         return response.data;
