@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -13,13 +13,42 @@ import { Button } from "@/components/ui/button";
 import { Check, CreditCard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
-import { useRouter } from "next/navigation";
+import { subscriptionService } from "@/services/subscriptionService";
 
 export default function SubscriptionPage() {
   const [isLoading, setIsLoading] = useState(false);
-  // TODO: This should come from auth context or be fetched from API
-  const [isPremium] = useState(false);
-  const router = useRouter();
+  const [isPremium, setIsPremium] = useState(false);
+  const [isFetchingStatus, setIsFetchingStatus] = useState(true);
+
+  useEffect(() => {
+    const fetchPremiumStatus = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          setIsPremium(false);
+          return;
+        }
+
+        const subscription = await subscriptionService.getMySubscription();
+        if (
+          subscription &&
+          (subscription.status === "active" || subscription.status === "trial")
+        ) {
+          setIsPremium(true);
+        } else {
+          setIsPremium(false);
+        }
+      } catch (error) {
+        // If 404, it means no active subscription
+        console.error("Failed to fetch premium status:", error);
+        setIsPremium(false);
+      } finally {
+        setIsFetchingStatus(false);
+      }
+    };
+
+    fetchPremiumStatus();
+  }, []);
 
   const handleSubscribe = async () => {
     try {
@@ -128,7 +157,12 @@ export default function SubscriptionPage() {
             </ul>
           </CardContent>
           <CardFooter>
-            {isPremium ? (
+            {isFetchingStatus ? (
+              <Button className="w-full" disabled>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Loading...
+              </Button>
+            ) : isPremium ? (
               <Button
                 className="w-full"
                 onClick={handleManage}
