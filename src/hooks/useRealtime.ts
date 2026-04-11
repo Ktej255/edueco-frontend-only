@@ -7,6 +7,7 @@ import { useEffect, useState, useCallback } from "react";
 import { notificationsWS } from "@/utils/websocket";
 import { useAuth } from "@/contexts/auth-context";
 import { toast } from "sonner";
+import { safeRedirect } from "@/lib/utils";
 
 export interface Notification {
   id: number;
@@ -64,7 +65,7 @@ export function useRealtimeNotifications() {
         action: notification.action_url
           ? {
             label: "View",
-            onClick: () => (window.location.href = notification.action_url!),
+            onClick: () => safeRedirect(notification.action_url!),
           }
           : undefined,
       };

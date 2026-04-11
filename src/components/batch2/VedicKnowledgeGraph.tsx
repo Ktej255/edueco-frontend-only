@@ -18,6 +18,7 @@ import "@xyflow/react/dist/style.css";
 import { nodeTypes } from "./flow-nodes/custom-nodes";
 import { getLayoutedElements } from "./hooks/use-dagre-layout";
 import { ZoomIn, ZoomOut, Maximize2, Move } from "lucide-react";
+import { safeRedirect } from "@/lib/utils";
 
 // ==========================================
 // ZONE BACKGROUND COMPONENT
@@ -139,7 +140,7 @@ export default function VedicKnowledgeGraph() {
         if (url && typeof url === "string") {
             // Use internal navigation for student pages
             if (url.startsWith("/student")) {
-                window.location.href = url;
+                safeRedirect(url);
             } else {
                 window.open(url, "_blank");
             }

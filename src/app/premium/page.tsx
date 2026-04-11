@@ -14,6 +14,7 @@ import { Check, CreditCard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { safeRedirect } from "@/lib/utils";
 
 export default function SubscriptionPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -32,7 +33,7 @@ export default function SubscriptionPage() {
       );
 
       // Redirect to Stripe Checkout
-      window.location.href = response.data.url;
+      safeRedirect(response.data.url);
     } catch (error) {
       console.error("Checkout failed:", error);
       toast.error("Failed to start checkout");
@@ -51,7 +52,7 @@ export default function SubscriptionPage() {
       );
 
       // Redirect to Stripe Portal
-      window.location.href = response.data.url;
+      safeRedirect(response.data.url);
     } catch (error) {
       console.error("Portal failed:", error);
       toast.error("Failed to open billing portal");

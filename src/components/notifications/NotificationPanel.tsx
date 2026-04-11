@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import NotificationItem from "./NotificationItem";
 import { CheckCheck } from "lucide-react";
+import { safeRedirect } from "@/lib/utils";
 
 interface NotificationPanelProps {
   onClose: () => void;
@@ -87,7 +88,7 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
               onClick={() => {
                 // Handle notification click (navigate to action_url)
                 if (notification.action_url) {
-                  window.location.href = notification.action_url;
+                  safeRedirect(notification.action_url);
                 }
                 onClose();
               }}
