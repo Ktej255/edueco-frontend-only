@@ -49,6 +49,11 @@ export interface PlanStatusResponse {
 }
 
 export const upscService = {
+    getReportById: async (reportId: string): Promise<UPSCReport> => {
+        const response = await api.get(`/upsc/reports/${reportId}`);
+        return response.data;
+    },
+
     getStudentDashboard: async (): Promise<StudentDashboardResponse> => {
         const response = await api.get("/upsc/student/dashboard");
         return response.data;
