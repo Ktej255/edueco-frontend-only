@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
     Phone,
-    MessageCircle,
     Mail,
     ArrowLeft,
     MapPin,
@@ -15,7 +14,6 @@ import {
     Mic,
     Play,
     Trash2,
-    Plus,
     CheckCircle,
     Loader2,
 } from "lucide-react";
@@ -68,22 +66,6 @@ const statusConfig: Record<string, { label: string; color: string; bgColor: stri
     JUNK: { label: "Junk", color: "text-red-400", bgColor: "bg-red-500/20" },
 };
 
-// Mock lead data
-const mockLead: Lead = {
-    id: 1,
-    name: "Priya Sharma",
-    email: "priya.sharma@email.com",
-    phone: "+91 98765 43210",
-    status: "INTERESTED",
-    source_primary: "Website",
-    source_secondary: "Google Ads",
-    intent_score: 0.85,
-    is_verified: true,
-    notes: "Interested in MBA program. Looking for early bird discount. Preferred batch: January 2024.",
-    last_activity: new Date().toISOString(),
-    created_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-};
-
 export default function LeadDetailPage() {
     const params = useParams();
     const router = useRouter();
@@ -102,23 +84,16 @@ export default function LeadDetailPage() {
         const fetchLead = async () => {
             setIsLoading(true);
             try {
-                // In production, fetch from API
-                // const response = await api.get(`/leads/${leadId}`);
-                // setLead(response.data);
+                const response = await api.get(`/leads/${leadId}`);
+                setLead(response.data);
 
-                // Mock for demo
-                setLead(mockLead);
+                const notesResponse = await api.get(`/voice-notes/lead/${leadId}`);
+                setVoiceNotes(notesResponse.data);
 
-                // Fetch voice notes
-                // const notesResponse = await api.get(`/voice-notes/lead/${leadId}`);
-                // setVoiceNotes(notesResponse.data);
-
-                // Fetch call logs
-                // const callsResponse = await api.get(`/call-logs/lead/${leadId}`);
-                // setCallLogs(callsResponse.data);
+                const callsResponse = await api.get(`/call-logs/lead/${leadId}`);
+                setCallLogs(callsResponse.data);
             } catch (error) {
                 console.error("Error fetching lead:", error);
-                setLead(mockLead);
             } finally {
                 setIsLoading(false);
             }
