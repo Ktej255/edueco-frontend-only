@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { StickyNote, Plus, Trash2, Edit, Save, X } from "lucide-react";
 import { toast } from "sonner";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -54,7 +55,7 @@ export default function NotesPanel({ lessonId }: { lessonId: number }) {
   const fetchNotes = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${API_URL}/api/v1/notes/lessons/${lessonId}/notes`,
         {
@@ -76,7 +77,7 @@ export default function NotesPanel({ lessonId }: { lessonId: number }) {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.post(
         `${API_URL}/api/v1/notes/notes`,
         {
@@ -103,7 +104,7 @@ export default function NotesPanel({ lessonId }: { lessonId: number }) {
 
   const handleUpdate = async (noteId: number) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.put(`${API_URL}/api/v1/notes/notes/${noteId}`, editData, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -120,7 +121,7 @@ export default function NotesPanel({ lessonId }: { lessonId: number }) {
     if (!confirm("Delete this note?")) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.delete(`${API_URL}/api/v1/notes/notes/${noteId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });

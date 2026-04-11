@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import TeacherSidebar from "@/components/teacher-portal/TeacherSidebar";
 import TeacherMobileSidebar from "@/components/teacher-portal/TeacherMobileSidebar";
+import { getToken, setToken, removeToken } from "@/lib/token";
 import "@/styles/teacher-theme.css";
 
 export default function TeacherLayout({
@@ -17,7 +18,7 @@ export default function TeacherLayout({
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
+        const token = getToken();
         if (!token) {
             router.push("/login");
             return;
@@ -27,7 +28,7 @@ export default function TeacherLayout({
     }, [router]);
 
     const handleLogout = () => {
-        localStorage.removeItem("token");
+        removeToken();
         router.push("/login");
     };
 

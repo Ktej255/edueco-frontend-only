@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { BookOpen, TrendingUp, Star, Users } from "lucide-react";
 import Link from "next/link";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 interface RecommendedCourse {
   course_id: number;
@@ -37,7 +38,7 @@ export default function RecommendedForYou({
 
   const fetchRecommendations = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_API_URL}/recommendations/for-you?limit=${limit}`,
         {

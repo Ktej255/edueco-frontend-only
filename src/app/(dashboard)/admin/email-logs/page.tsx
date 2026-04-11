@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { getToken, setToken, removeToken } from "@/lib/token";
 import {
   Mail,
   Eye,
@@ -89,7 +90,7 @@ export default function EmailLogsPage() {
 
   const fetchLogs = async () => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       const params = new URLSearchParams();
 
       if (statusFilter && statusFilter !== "all") {

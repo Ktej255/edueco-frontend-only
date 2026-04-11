@@ -37,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Mail, Plus, Edit, Trash2, Eye, Code, FileText } from "lucide-react";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -87,7 +88,7 @@ export default function EmailTemplatesPage() {
 
   const fetchTemplates = async () => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       const response = await axios.get(
         `${API_URL}/api/v1/email-notifications/templates`,
         {
@@ -107,7 +108,7 @@ export default function EmailTemplatesPage() {
 
   const handleCreateTemplate = async (data: z.infer<typeof templateSchema>) => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       await axios.post(
         `${API_URL}/api/v1/email-notifications/templates`,
         data,
@@ -127,7 +128,7 @@ export default function EmailTemplatesPage() {
     if (!selectedTemplate) return;
 
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       await axios.patch(
         `${API_URL}/api/v1/email-notifications/templates/${selectedTemplate.id}`,
         data,
@@ -148,7 +149,7 @@ export default function EmailTemplatesPage() {
     if (!confirm("Are you sure you want to delete this template?")) return;
 
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       await axios.delete(
         `${API_URL}/api/v1/email-notifications/templates/${templateId}`,
         { headers: { Authorization: `Bearer ${token}` } },

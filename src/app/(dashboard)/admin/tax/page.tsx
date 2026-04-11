@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Plus, Edit, Trash2, Globe } from "lucide-react";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -63,7 +64,7 @@ export default function TaxConfigPage() {
     try {
       const response = await axios.get(`${API_URL}/api/v1/tax/rates`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       });
       setRates(response.data);
@@ -90,14 +91,14 @@ export default function TaxConfigPage() {
           payload,
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              Authorization: `Bearer ${getToken()}`,
             },
           },
         );
       } else {
         await axios.post(`${API_URL}/api/v1/tax/rates`, payload, {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${getToken()}`,
           },
         });
       }
@@ -134,7 +135,7 @@ export default function TaxConfigPage() {
     try {
       await axios.delete(`${API_URL}/api/v1/tax/rates/${id}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       });
       fetchRates();

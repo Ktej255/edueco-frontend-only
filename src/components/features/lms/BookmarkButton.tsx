@@ -5,6 +5,7 @@ import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -32,7 +33,7 @@ export default function BookmarkButton({
 
   const checkBookmarkStatus = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const endpoint =
         type === "lesson"
           ? `${API_URL}/api/v1/notes/lessons/${lessonId}/is-bookmarked`
@@ -50,7 +51,7 @@ export default function BookmarkButton({
   const toggleBookmark = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
 
       if (isBookmarked) {
         // Remove bookmark

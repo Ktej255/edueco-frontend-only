@@ -26,6 +26,7 @@ import {
   Clock,
 } from "lucide-react";
 import Link from "next/link";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -76,7 +77,7 @@ export default function DiscussionsPage() {
 
   const fetchCategories = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${API_URL}/api/v1/discussions/courses/${courseId}/categories`,
         {
@@ -92,7 +93,7 @@ export default function DiscussionsPage() {
   const fetchThreads = async (searchTerm?: string) => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const params: any = { sort_by: filterBy };
       if (selectedCategory) params.category_id = selectedCategory;
 

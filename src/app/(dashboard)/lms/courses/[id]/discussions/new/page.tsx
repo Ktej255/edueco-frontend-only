@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -45,7 +46,7 @@ export default function NewThreadPage() {
   const fetchCategories = async () => {
     try {
       setFetchingCategories(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${API_URL}/api/v1/discussions/courses/${courseId}/categories`,
         {
@@ -85,7 +86,7 @@ export default function NewThreadPage() {
 
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.post(
         `${API_URL}/api/v1/discussions/threads`,
         {

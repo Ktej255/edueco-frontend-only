@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Package, Download } from "lucide-react";
 import Link from "next/link";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -31,7 +32,7 @@ export default function OrderSuccessPage() {
     try {
       const response = await axios.get(`${API_URL}/api/v1/orders/${orderId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       });
       setOrderNumber(response.data.order_number);

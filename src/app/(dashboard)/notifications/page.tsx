@@ -7,6 +7,7 @@ import {
 } from "@/stores/notificationStore";
 import NotificationItem from "@/components/notifications/NotificationItem";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 import {
   CheckCheck,
   Loader2,
@@ -30,7 +31,7 @@ export default function NotificationsPage() {
 
   const fetchNotifications = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const url =
         filter === "unread"
           ? `${process.env.NEXT_PUBLIC_API_URL}/notifications?unread_only=true&limit=100`
@@ -51,7 +52,7 @@ export default function NotificationsPage() {
 
   const handleMarkAllAsRead = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/notifications/read-all`,
         {},

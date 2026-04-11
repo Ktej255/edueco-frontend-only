@@ -9,6 +9,7 @@ import {
 } from "react";
 import api from "@/lib/api";
 import { useRouter } from "next/navigation";
+import { getToken, setToken as setCookieToken, removeToken } from "@/lib/token";
 
 interface User {
   id: number;
@@ -52,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check for existing token on mount
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
+    const storedToken = getToken();
     if (storedToken) {
       setToken(storedToken);
       // Fetch current user
@@ -68,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(response.data);
     } catch (error) {
       console.error("Failed to fetch user:", error);
-      localStorage.removeItem("token");
+      removeToken();
       setToken(null);
     } finally {
       setLoading(false);
@@ -93,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Standard login flow
-    localStorage.setItem("token", access_token);
+    setCookieToken(access_token);
     setToken(access_token);
 
     // Fetch user data
@@ -130,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
+    removeToken();
     setToken(null);
     setUser(null);
     router.push("/login");

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Loader2, Download, ArrowLeft, Package } from "lucide-react";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -54,7 +55,7 @@ export default function OrderDetailPage() {
     try {
       const response = await axios.get(`${API_URL}/api/v1/orders/${orderId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       });
       setOrder(response.data);
@@ -73,7 +74,7 @@ export default function OrderDetailPage() {
         `${API_URL}/api/v1/invoices/order/${order.id}`,
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           responseType: "blob",
         },

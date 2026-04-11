@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { TrendingUp, Star, Users, Flame } from "lucide-react";
 import Link from "next/link";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 interface TrendingCourse {
   course_id: number;
@@ -36,7 +37,7 @@ export default function TrendingCourses({
 
   const fetchTrending = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_API_URL}/recommendations/trending?limit=${limit}&days=${days}`,
         {
