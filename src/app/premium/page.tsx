@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
 import {
   Card,
   CardContent,
@@ -16,14 +17,13 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 
 export default function SubscriptionPage() {
-  const [isLoading, setIsLoading] = useState(false);
-  // TODO: This should come from auth context or be fetched from API
-  const [isPremium] = useState(false);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const { isPremium, loading: isAuthLoading } = useAuth();
   const router = useRouter();
 
   const handleSubscribe = async () => {
     try {
-      setIsLoading(true);
+      setIsActionLoading(true);
       const token = localStorage.getItem("token");
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/payment/checkout-session`,
@@ -36,13 +36,13 @@ export default function SubscriptionPage() {
     } catch (error) {
       console.error("Checkout failed:", error);
       toast.error("Failed to start checkout");
-      setIsLoading(false);
+      setIsActionLoading(false);
     }
   };
 
   const handleManage = async () => {
     try {
-      setIsLoading(true);
+      setIsActionLoading(true);
       const token = localStorage.getItem("token");
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/payment/portal`,
@@ -55,9 +55,17 @@ export default function SubscriptionPage() {
     } catch (error) {
       console.error("Portal failed:", error);
       toast.error("Failed to open billing portal");
-      setIsLoading(false);
+      setIsActionLoading(false);
     }
   };
+
+  if (isAuthLoading) {
+    return (
+      <div className="container mx-auto py-12 flex justify-center items-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto py-12">
@@ -132,9 +140,9 @@ export default function SubscriptionPage() {
               <Button
                 className="w-full"
                 onClick={handleManage}
-                disabled={isLoading}
+                disabled={isActionLoading}
               >
-                {isLoading ? (
+                {isActionLoading ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <CreditCard className="mr-2 h-4 w-4" />
@@ -145,9 +153,9 @@ export default function SubscriptionPage() {
               <Button
                 className="w-full"
                 onClick={handleSubscribe}
-                disabled={isLoading}
+                disabled={isActionLoading}
               >
-                {isLoading ? (
+                {isActionLoading ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   "Upgrade to Premium"
