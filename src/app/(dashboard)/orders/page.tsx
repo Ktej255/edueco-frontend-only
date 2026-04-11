@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, Package, Download, Eye } from "lucide-react";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -36,7 +37,7 @@ export default function OrderHistoryPage() {
         `${API_URL}/api/v1/orders?page=${page}&page_size=10`,
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${getToken()}`,
           },
         },
       );

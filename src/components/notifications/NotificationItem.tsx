@@ -3,6 +3,7 @@
 import { type Notification } from "@/stores/notificationStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 import {
   BookOpen,
   Award,
@@ -58,7 +59,7 @@ export default function NotificationItem({
   const handleClick = async () => {
     if (!notification.is_read) {
       try {
-        const token = localStorage.getItem("token");
+        const token = getToken();
         await axios.post(
           `${process.env.NEXT_PUBLIC_API_URL}/notifications/${notification.id}/read`,
           {},

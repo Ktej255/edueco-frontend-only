@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import NotificationItem from "./NotificationItem";
 import { CheckCheck } from "lucide-react";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 interface NotificationPanelProps {
   onClose: () => void;
@@ -21,7 +22,7 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
 
   const fetchNotifications = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${process.env.NEXT_PUBLIC_API_URL}/notifications?limit=20`,
         {
@@ -40,7 +41,7 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
 
   const handleMarkAllAsRead = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/notifications/read-all`,
         {},

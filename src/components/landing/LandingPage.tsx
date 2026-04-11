@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const PortalCard = ({ title, description, icon: Icon, href, color, delay }: any) => (
     <motion.div
@@ -59,7 +60,7 @@ export default function LandingPage() {
     const router = useRouter();
 
     const handleStart = () => {
-        const token = localStorage.getItem("token");
+        const token = getToken();
         if (token) {
             router.push("/dashboard");
         } else {

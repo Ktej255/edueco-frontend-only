@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -36,7 +37,7 @@ function ExportButton({ type, courseId, label }: ExportButtonProps) {
 
     try {
       let url = "";
-      const token = localStorage.getItem("token");
+      const token = getToken();
 
       // Build URL based on type
       if (type === "analytics") {

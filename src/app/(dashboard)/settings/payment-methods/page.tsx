@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, CreditCard, Plus, Trash2, Star } from "lucide-react";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -42,7 +43,7 @@ export default function PaymentMethodsPage() {
     try {
       const response = await axios.get(`${API_URL}/api/v1/payment-methods`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       });
       setMethods(response.data || []);
@@ -60,7 +61,7 @@ export default function PaymentMethodsPage() {
         {},
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${getToken()}`,
           },
         },
       );
@@ -78,7 +79,7 @@ export default function PaymentMethodsPage() {
     try {
       await axios.delete(`${API_URL}/api/v1/payment-methods/${methodId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       });
       fetchPaymentMethods();

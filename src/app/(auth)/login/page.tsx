@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { TwoFactorVerification } from "@/components/auth/TwoFactorVerification";
 import { twoFactorService } from "@/services/twoFactorService";
 import { Eye, EyeOff } from "lucide-react";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -47,13 +48,13 @@ export default function LoginPage() {
     try {
       // Store temp token for the API call
       if (tempToken) {
-        localStorage.setItem("token", tempToken);
+        setToken(tempToken);
       }
 
       const response = await twoFactorService.verifyLogin(code);
 
       // Update with full access token
-      localStorage.setItem("token", response.access_token);
+      setToken(response.access_token);
 
       // Redirect to student portal (Master ID can access both portals)
       window.location.href = "/student/dashboard";

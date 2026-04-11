@@ -32,12 +32,13 @@ import { LiveClassQAPanel } from "./LiveClassQAPanel";
 import { LiveClassParticipantsList } from "./LiveClassParticipantsList";
 import { LiveClassReactionBar } from "./LiveClassReactionBar";
 import { VideoPlayer } from "@/components/features/lms/VideoPlayer";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 // API Configuration
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const getAuthHeader = () => {
-  const token = localStorage.getItem("access_token");
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 

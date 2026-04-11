@@ -6,6 +6,7 @@ import { LiveClassViewer } from "@/components/features/lms/LiveClassViewer";
 import api from "@/lib/api";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 export default function LiveClassSessionPage() {
   const params = useParams();
@@ -46,7 +47,7 @@ export default function LiveClassSessionPage() {
         // 3. Get WebSocket Token (if separate auth needed, otherwise use main token)
         // For now assuming we use the main auth token which we might need to retrieve
         // In a real app, this might come from a cookie or local storage
-        const storedToken = localStorage.getItem("token");
+        const storedToken = getToken();
         if (storedToken) {
           setToken(storedToken);
         } else {

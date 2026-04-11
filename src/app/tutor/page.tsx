@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { BookOpen, Code, MessageSquare, BrainCircuit } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 interface Message {
   role: "user" | "assistant" | "system";
@@ -29,7 +30,7 @@ export default function TutorPage() {
   useEffect(() => {
     const fetchHistory = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token = getToken();
         if (!token) return;
 
         const response = await axios.get(
@@ -65,7 +66,7 @@ export default function TutorPage() {
   const handleSendMessage = async (content: string) => {
     try {
       setIsLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
 
       // Optimistically add user message
       const newMessages = [...messages, { role: "user", content } as Message];

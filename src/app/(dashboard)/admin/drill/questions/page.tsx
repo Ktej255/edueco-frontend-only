@@ -9,6 +9,7 @@ import {
     BookOpen, FileText, CheckCircle, XCircle
 } from "lucide-react";
 import Link from "next/link";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 interface Question {
     id: string;
@@ -40,7 +41,7 @@ export default function AdminQuestionsPage() {
             if (filterGS) params.append("gs_paper", filterGS);
             if (filterDifficulty) params.append("difficulty", filterDifficulty);
 
-            const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+            const token = getToken() || getToken();
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
             const response = await fetch(`${apiUrl}/api/v1/admin/drill/questions?${params}`, {
                 headers: {
@@ -62,7 +63,7 @@ export default function AdminQuestionsPage() {
         if (!confirm("Are you sure you want to delete this question?")) return;
 
         try {
-            const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+            const token = getToken() || getToken();
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
             await fetch(`${apiUrl}/api/v1/admin/drill/questions/${id}`, {
                 method: "DELETE",

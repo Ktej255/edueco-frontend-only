@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Megaphone, Plus, Pin, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -41,7 +42,7 @@ export default function AnnouncementsPage() {
     const fetchAnnouncements = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem("token");
+            const token = getToken();
             const response = await axios.get(
                 `${API_URL}/api/v1/announcements/courses/${courseId}/announcements`,
                 {
@@ -59,7 +60,7 @@ export default function AnnouncementsPage() {
 
     const fetchUnreadCount = async () => {
         try {
-            const token = localStorage.getItem("token");
+            const token = getToken();
             const response = await axios.get(
                 `${API_URL}/api/v1/announcements/courses/${courseId}/announcements/unread-count`,
                 {
@@ -79,7 +80,7 @@ export default function AnnouncementsPage() {
 
     const handleMarkAsRead = async (announcementId: number) => {
         try {
-            const token = localStorage.getItem("token");
+            const token = getToken();
             await axios.post(
                 `${API_URL}/api/v1/announcements/announcements/${announcementId}/mark-read`,
                 {},

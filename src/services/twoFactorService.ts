@@ -5,6 +5,7 @@
  */
 
 import axios from "axios";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -112,7 +113,7 @@ class TwoFactorService {
    */
   private getToken(): string {
     if (typeof window === "undefined") return "";
-    return localStorage.getItem("token") || "";
+    return getToken() || "";
   }
 }
 

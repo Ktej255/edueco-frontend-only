@@ -14,6 +14,7 @@ import { Check, CreditCard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 export default function SubscriptionPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -24,7 +25,7 @@ export default function SubscriptionPage() {
   const handleSubscribe = async () => {
     try {
       setIsLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/payment/checkout-session`,
         {},
@@ -43,7 +44,7 @@ export default function SubscriptionPage() {
   const handleManage = async () => {
     try {
       setIsLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/payment/portal`,
         {},

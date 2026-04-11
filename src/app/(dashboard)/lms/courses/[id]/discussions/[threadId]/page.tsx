@@ -18,6 +18,7 @@ import {
   Pin,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -66,7 +67,7 @@ export default function ThreadDetailPage() {
   const fetchThread = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
+      const token = getToken();
       const response = await axios.get(
         `${API_URL}/api/v1/discussions/threads/${threadId}`,
         {
@@ -86,7 +87,7 @@ export default function ThreadDetailPage() {
     if (!newPost.trim()) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.post(
         `${API_URL}/api/v1/discussions/posts`,
         {
@@ -110,7 +111,7 @@ export default function ThreadDetailPage() {
 
   const handleVote = async (postId: number, voteType: string) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.post(
         `${API_URL}/api/v1/discussions/posts/${postId}/vote`,
         { vote_type: voteType },
@@ -127,7 +128,7 @@ export default function ThreadDetailPage() {
 
   const handleMarkAsAnswer = async (postId: number) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
       await axios.post(
         `${API_URL}/api/v1/discussions/posts/${postId}/mark-answer`,
         {},

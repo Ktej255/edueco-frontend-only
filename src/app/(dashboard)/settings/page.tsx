@@ -39,6 +39,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import api from "@/lib/api";
+import { getToken, setToken, removeToken } from "@/lib/token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -121,7 +122,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const token = localStorage.getItem("access_token");
+        const token = getToken();
         if (!token) {
           toast.error("Please log in to access settings");
           return;
@@ -160,7 +161,7 @@ export default function SettingsPage() {
   // Handle profile update
   const onProfileSubmit = async (data: z.infer<typeof profileSchema>) => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       await axios.patch(`${API_URL}/api/v1/users/me`, data, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -174,7 +175,7 @@ export default function SettingsPage() {
   // Handle password update
   const onPasswordSubmit = async (data: z.infer<typeof passwordSchema>) => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       await axios.post(
         `${API_URL}/api/v1/auth/change-password`,
         {
@@ -198,7 +199,7 @@ export default function SettingsPage() {
     data: z.infer<typeof emailNotificationSchema>,
   ) => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       await axios.patch(
         `${API_URL}/api/v1/email-notifications/preferences`,
         data,
@@ -216,7 +217,7 @@ export default function SettingsPage() {
   // Handle reset email preferences to defaults
   const handleResetEmailPreferences = async () => {
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       const response = await axios.put(
         `${API_URL}/api/v1/email-notifications/preferences/reset`,
         {},
@@ -249,7 +250,7 @@ export default function SettingsPage() {
 
     setUploading(true);
     try {
-      const token = localStorage.getItem("access_token");
+      const token = getToken();
       const formData = new FormData();
       formData.append("file", file);
 
