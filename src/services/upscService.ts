@@ -64,6 +64,11 @@ export const upscService = {
         return response.data;
     },
 
+    getReportById: async (reportId: string): Promise<UPSCReport> => {
+        const response = await api.get(`/upsc/reports/${reportId}`);
+        return response.data;
+    },
+
     submitAttempt: async (questionId: string, attemptType: string, file: File, mediaType: 'image' | 'audio' = 'image'): Promise<any> => {
         const formData = new FormData();
         formData.append("question_id", questionId);
