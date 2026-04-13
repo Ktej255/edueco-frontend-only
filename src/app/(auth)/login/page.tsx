@@ -28,7 +28,10 @@ export default function LoginPage() {
       // Check if 2FA is required
       if (response?.require_2fa) {
         setRequires2FA(true);
-        setTempToken(response.access_token); // Temporary token for 2FA verification
+        // We generate a temp token for 2FA flow if backend doesn't provide one
+        setTempToken(
+          response.access_token || `temp_${crypto.randomUUID()}`,
+        );
       }
     } catch (err: any) {
       console.error(err);
