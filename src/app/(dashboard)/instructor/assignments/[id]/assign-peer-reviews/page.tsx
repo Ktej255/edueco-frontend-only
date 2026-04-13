@@ -84,9 +84,11 @@ export default function AssignPeerReviewsPage() {
       // Get other students (excluding the submission author)
       const otherStudents = students.filter((s) => s.id !== submission.user_id);
 
-      // Randomly select reviews per student
-      const selectedReviewers = otherStudents
-        .sort(() => Math.random() - 0.5)
+      // Randomly select reviews per student using a cryptographically secure shuffle
+      const selectedReviewers = [...otherStudents]
+        .map((value) => ({ value, sort: crypto.getRandomValues(new Uint32Array(1))[0] }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ value }) => value)
         .slice(0, reviewsPerStudent)
         .map((s) => s.id);
 
